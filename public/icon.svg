@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="kraftBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c9a172" />
+      <stop offset="100%" stop-color="#9e7447" />
+    </linearGradient>
+    <filter id="paperDrop" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="6" dy="10" stdDeviation="6" flood-color="#3a240e" flood-opacity="0.34" />
+    </filter>
+  </defs>
+  <!-- Warm Kraft Craft Board Background -->
+  <rect width="512" height="512" rx="108" fill="url(#kraftBg)" />
+  <rect x="26" y="26" width="460" height="460" rx="88" fill="#f7f1e1" stroke="#5b3b1e" stroke-width="8" stroke-dasharray="18 12" opacity="0.92" />
+
+  <!-- Cut-Paper Frog Silhouette & Paper Leaf Badge -->
+  <g filter="url(#paperDrop)">
+    <!-- Soft paper mountain behind -->
+    <path d="M84 358 L178 214 L256 286 L340 186 L428 358 Z" fill="#86b879" stroke="#2b2a33" stroke-width="10" stroke-linejoin="round" />
+    <!-- Rippling blue paper river strip -->
+    <path d="M84 352 Q165 326 256 350 T428 346 L428 394 Q340 412 256 394 T84 396 Z" fill="#4c9dd3" stroke="#2b2a33" stroke-width="10" stroke-linejoin="round" />
+    <!-- Glowing paper sun -->
+    <circle cx="152" cy="158" r="46" fill="#f4b63f" stroke="#2b2a33" stroke-width="10" />
+    <!-- Cut-paper Letter D block in foreground -->
+    <rect x="176" y="168" width="166" height="176" rx="34" fill="#e2574c" stroke="#2b2a33" stroke-width="10" transform="rotate(-4 259 256)" />
+    <!-- Washi tape across top -->
+    <rect x="218" y="142" width="84" height="30" rx="6" fill="#ffe89e" fill-opacity="0.88" stroke="#c89e4c" stroke-width="4" transform="rotate(3 260 157)" />
+    <!-- Crisp Bold D Letter -->
+    <path d="M222 204 L264 204 C300 204 316 226 316 256 C316 286 300 308 264 308 L222 308 Z M248 228 L248 284 L263 284 C281 284 289 273 289 256 C289 239 281 228 263 228 Z" fill="#fffaf0" fill-rule="evenodd" transform="rotate(-4 259 256)" />
+    <!-- Golden brass brad on top-right -->
+    <circle cx="322" cy="196" r="14" fill="#f4b63f" stroke="#5b3b1e" stroke-width="5" />
+  </g>
+</svg>

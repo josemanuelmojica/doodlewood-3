@@ -1,0 +1,6 @@
+{
+  "name": "Doodlewood",
+  "description": "A calm, offline-first cut-paper creative studio for children with drawing, flip books, puppet theatre, sound painting, critter band, music rooms, and starter kits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

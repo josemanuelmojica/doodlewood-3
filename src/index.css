@@ -1,0 +1,603 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f7f1e1;
+  --paper-light: #fffaf0;
+  --ink: #2b2a33;
+  --soft-ink: #5d5560;
+  --desk-heading: #2b2a33;
+  --desk-subtext: rgba(43, 42, 51, 0.85);
+  --kraft: #c9a274;
+  --kraft-dark: #a9835a;
+  --wood-plank: #b88450;
+  --wood-edge: #8d5e32;
+  --lift: rgba(58, 36, 14, 0.44);
+  --tape: rgba(255, 241, 188, 0.86);
+  --leaf: #3f9b5f;
+  --leaf-dark: #286a3f;
+  --berry: #e2574c;
+  --sky: #3d8fd6;
+  --sun: #f4b63f;
+  --plum: #8a5fbf;
+  --grey: #b9b4c4;
+  --wood: #f3d9b0;
+
+  --head: "Fraunces", Georgia, serif;
+  --text: "Nunito", system-ui, sans-serif;
+  --hand: "Patrick Hand", "Shantell Sans", cursive;
+  --font-size-base: 17px;
+  --light-x: 4px;
+  --light-y: 6px;
+  --desk-grain-opacity: 0.65;
+  --desk-warmth-filter: none;
+}
+
+/* 6 Artisanal Web-Font Pairings (with legacy aliases mapped cleanly) */
+html[data-font="storybook"] {
+  --head: "Fraunces", Georgia, serif;
+  --text: "Nunito", system-ui, sans-serif;
+}
+
+html[data-font="storybook"] h1,
+html[data-font="storybook"] h2,
+html[data-font="storybook"] h3,
+html[data-font="storybook"] .dw-head {
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+html[data-font="sketchbook"],
+html[data-font="marker"] {
+  --head: "Shantell Sans", "Patrick Hand", cursive;
+  --text: "Patrick Hand", "Nunito", cursive;
+}
+
+html[data-font="printshop"] {
+  --head: "Bricolage Grotesque", system-ui, sans-serif;
+  --text: "Lora", Georgia, serif;
+}
+
+html[data-font="clay"],
+html[data-font="rounded"] {
+  --head: "Fredoka", "Nunito", sans-serif;
+  --text: "Nunito", system-ui, sans-serif;
+}
+
+html[data-font="letterpress"],
+html[data-font="editorial"] {
+  --head: "Young Serif", Georgia, serif;
+  --text: "Lora", Georgia, serif;
+}
+
+html[data-font="accessible"] {
+  --head: "Lexend", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible", "Lexend", sans-serif;
+}
+
+html[data-font="accessible"] body,
+html[data-font="accessible"] button,
+html[data-font="accessible"] p {
+  letter-spacing: 0.025em;
+  line-height: 1.65;
+}
+
+.dw-hand {
+  font-family: var(--hand);
+}
+
+html[data-scale="normal"] {
+  --font-size-base: 17px;
+}
+
+html[data-scale="large"] {
+  --font-size-base: 19px;
+}
+
+html[data-scale="xl"] {
+  --font-size-base: 21px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  min-height: 100dvh;
+  font-family: var(--text);
+  font-size: var(--font-size-base);
+  color: var(--ink);
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  background-color: #c69d6d;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85 0.32' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.34 0 0 0 0 0.21 0 0 0 0 0.09 0 0 0 0.52 -0.13'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 18% 0%, rgba(255, 246, 222, 0.42), transparent 52%),
+    radial-gradient(ellipse at 85% 95%, rgba(122, 78, 36, 0.28), transparent 58%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(95, 62, 28, 0.03) 0px,
+      rgba(95, 62, 28, 0.03) 2px,
+      transparent 2px,
+      transparent 44px
+    ),
+    linear-gradient(180deg, #d3ac7d 0%, #c19665 55%, #b58958 100%);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* iPhone & iPad touch craft surface hygiene: prevent accidental callout popups and rubber-band scrolling while dragging or drawing */
+canvas,
+.dw-touch-stage {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+/* Swappable Desk Surface Themes */
+html[data-desk="birch"] body {
+  background-color: #dfcaa8;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04 0.55' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.48 0 0 0 0 0.36 0 0 0 0 0.2 0 0 0 0.28 -0.05'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23b)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 20% 0%, rgba(255, 252, 240, 0.55), transparent 55%),
+    linear-gradient(180deg, #ebd9ba 0%, #dcc59f 55%, #cfb489 100%);
+}
+
+html[data-desk="sage"] body {
+  --desk-heading: #fffaf0;
+  --desk-subtext: rgba(255, 250, 240, 0.9);
+  background-color: #5b7f66;
+  background-image:
+    linear-gradient(rgba(255, 250, 240, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 250, 240, 0.14) 1px, transparent 1px),
+    linear-gradient(rgba(255, 250, 240, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 250, 240, 0.06) 1px, transparent 1px),
+    linear-gradient(180deg, #688e74 0%, #53785f 60%, #446650 100%);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px, 100% 100%;
+}
+
+html[data-desk="linen"] body {
+  background-color: #d7cebc;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(95, 78, 56, 0.06) 0px, rgba(95, 78, 56, 0.06) 1px, transparent 1px, transparent 6px),
+    repeating-linear-gradient(90deg, rgba(95, 78, 56, 0.06) 0px, rgba(95, 78, 56, 0.06) 1px, transparent 1px, transparent 6px),
+    radial-gradient(ellipse at 20% 5%, rgba(255, 252, 244, 0.5), transparent 60%),
+    linear-gradient(180deg, #e4dccb 0%, #d4cab7 60%, #c6bba6 100%);
+}
+
+html[data-desk="cork"] body {
+  background-color: #b7885a;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='ck'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='3' seed='19'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.2 0 0 0 0 0.08 0 0 0 0.6 -0.14'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23ck)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #c69766 0%, #b38152 60%, #9f6d40 100%);
+}
+
+html[data-desk="midnight"] body {
+  --desk-heading: #fffaf0;
+  --desk-subtext: rgba(255, 250, 240, 0.88);
+  --lift: rgba(12, 16, 28, 0.65);
+  background-color: #2f3b52;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='mf'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='14'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.92 0 0 0 0 1 0 0 0 0.14 -0.02'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23mf)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 20% 0%, rgba(120, 148, 200, 0.24), transparent 55%),
+    linear-gradient(180deg, #3c4a66 0%, #2c374d 60%, #222b3e 100%);
+}
+
+html[data-custom-desk="1"] body {
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
+}
+
+.dw-desk-title {
+  color: var(--desk-heading);
+}
+
+.dw-desk-sub {
+  color: var(--desk-subtext);
+}
+
+h1, h2, h3, h4, button, .dw-head {
+  font-family: var(--head);
+}
+
+h1, h2 {
+  text-wrap: balance;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
+.dw-desk-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-right: calc(20px + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(20px + env(safe-area-inset-left, 0px));
+}
+
+@media (max-width: 768px) {
+  .dw-desk-shell {
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    padding-right: calc(12px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(12px + env(safe-area-inset-left, 0px));
+  }
+}
+
+html[data-mobile-preview="1"] .dw-desk-shell {
+  max-width: 440px;
+  padding: 14px 12px calc(104px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Tactile Dotted Drawing Sheet with Paper Fiber Grain */
+.dw-dotted-sheet {
+  position: relative;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(43, 42, 51, 0.09) 1.25px, transparent 1.35px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.34 0 0 0 0 0.2 0 0 0 0.16 -0.04'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size: 24px 24px, 180px 180px;
+  border-radius: 16px;
+  border: 2px solid rgba(43, 42, 51, 0.2);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -3px 0 rgba(169, 131, 90, 0.18),
+    var(--light-x) var(--light-y) 0 var(--lift);
+}
+
+/* Layered Cut-Paper Card with Crisp Craft Depth */
+.dw-paper-card {
+  position: relative;
+  background-color: var(--paper-light);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.16 0 0 0 0.14 -0.03'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  border-radius: 14px;
+  border: 2.5px solid rgba(43, 42, 51, 0.22);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.78),
+    var(--light-x) var(--light-y) 0 var(--lift);
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.dw-paper-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.85),
+    6px 9px 0 rgba(58, 36, 14, 0.46);
+}
+
+.dw-paper-card:active {
+  transform: scale(0.975);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    2px 3px 0 var(--lift);
+}
+
+/* Stacked Paper Mat */
+.dw-stacked-sheet {
+  position: relative;
+  z-index: 1;
+}
+
+.dw-stacked-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 5px -5px -7px 7px;
+  border-radius: 16px;
+  background: #ead7b7;
+  border: 2px solid rgba(43, 42, 51, 0.18);
+  z-index: -1;
+  transform: rotate(0.9deg);
+  pointer-events: none;
+}
+
+/* Tactile Cut-Paper Buttons */
+.dw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  border: 2.5px solid rgba(43, 42, 51, 0.28);
+  background: var(--paper-light);
+  color: var(--ink);
+  font-family: var(--head);
+  font-size: 0.94rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    2px 4px 0 var(--lift);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, background-color 140ms ease-out;
+}
+
+.dw-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.7),
+    3px 6px 0 var(--lift);
+}
+
+.dw-btn:active {
+  transform: scale(0.97);
+  box-shadow: 1px 2px 0 var(--lift);
+}
+
+.dw-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.dw-btn-leaf {
+  background: var(--leaf);
+  color: #fffaf0;
+  border-color: var(--leaf-dark);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 2px 4px 0 rgba(35, 86, 51, 0.5);
+}
+
+.dw-btn-berry {
+  background: var(--berry);
+  color: #fffaf0;
+  border-color: #a6342b;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 2px 4px 0 rgba(124, 34, 27, 0.45);
+}
+
+.dw-btn-sky {
+  background: var(--sky);
+  color: #fffaf0;
+  border-color: #256199;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 2px 4px 0 rgba(28, 76, 122, 0.45);
+}
+
+.dw-btn-sun {
+  background: var(--sun);
+  color: var(--ink);
+  border-color: #b47d19;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 2px 4px 0 rgba(122, 82, 16, 0.42);
+}
+
+.dw-btn-plum {
+  background: var(--plum);
+  color: #fffaf0;
+  border-color: #5f3a8e;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 2px 4px 0 rgba(70, 42, 108, 0.45);
+}
+
+/* Serrated Translucent Masking Tape */
+.dw-tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 78px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-2.5deg);
+  background: var(--tape);
+  border-top: 1px solid rgba(255, 255, 255, 0.55);
+  border-bottom: 1px solid rgba(169, 131, 90, 0.38);
+  clip-path: polygon(
+    0% 10%, 4% 0%, 96% 0%, 100% 12%, 97% 35%, 100% 58%, 97% 82%, 100% 100%,
+    4% 100%, 0% 88%, 3% 62%, 0% 38%
+  );
+  box-shadow: 0 2px 2px rgba(74, 48, 22, 0.16);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.dw-tape-corner {
+  position: absolute;
+  width: 68px;
+  height: 20px;
+  background: var(--tape);
+  clip-path: polygon(
+    0% 10%, 4% 0%, 96% 0%, 100% 12%, 97% 35%, 100% 58%, 97% 82%, 100% 100%,
+    4% 100%, 0% 88%, 3% 62%, 0% 38%
+  );
+  box-shadow: 0 2px 2px rgba(74, 48, 22, 0.18);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Golden Brass Paper Fastener Brad */
+.dw-brad {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #ffe699 0%, #e0a73b 58%, #9e6a14 100%);
+  border: 1.5px solid #593b0a;
+  box-shadow: 0 2px 0 rgba(58, 36, 14, 0.35);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.dw-brad::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  right: 2px;
+  height: 1.5px;
+  background: rgba(89, 59, 10, 0.55);
+  transform: translateY(-50%) rotate(-22deg);
+}
+
+/* Spiral Wire Binding Strip */
+.dw-spiral-strip {
+  height: 18px;
+  width: 100%;
+  background-image: radial-gradient(circle at 14px 12px, #2b2a33 4.5px, transparent 5px),
+    linear-gradient(90deg, transparent 10px, #7b7785 10px, #d8d4e0 14px, #585461 18px, transparent 18px);
+  background-size: 28px 18px;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+/* Real Wooden Shelf Ledge Plank */
+.dw-wood-plank {
+  height: 22px;
+  width: 100%;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(90, 52, 20, 0.08) 0px,
+      rgba(90, 52, 20, 0.08) 14px,
+      transparent 14px,
+      transparent 48px
+    ),
+    linear-gradient(180deg, #cfa06c 0%, #b47e49 42%, #8e5d2f 100%);
+  border: 2px solid #6b431e;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 236, 204, 0.45),
+    0 9px 0 rgba(58, 36, 14, 0.32);
+}
+
+/* Scalloped Berry-Red Puppet Theatre Valance */
+.dw-curtain-valance {
+  height: 26px;
+  background-image: radial-gradient(circle at 22px 0px, #c83f35 20px, #9d2921 21px, transparent 22px);
+  background-size: 44px 26px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 4px 0 rgba(43, 42, 51, 0.3));
+}
+
+/* Corrugated Cardboard Craft Tray Texture */
+.dw-corrugated-surface {
+  background-color: #cda06e;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(90, 52, 20, 0.14) 0px,
+      rgba(90, 52, 20, 0.14) 5px,
+      rgba(255, 244, 224, 0.16) 5px,
+      rgba(255, 244, 224, 0.16) 9px,
+      transparent 9px,
+      transparent 12px
+    );
+}
+
+/* Craft Felt Texture Surface */
+.dw-felt-surface {
+  background-color: #e6eedd;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='flt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.38 0 0 0 0 0.24 0 0 0 0.22 -0.04'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23flt)'/%3E%3C/svg%3E");
+}
+
+/* Stitched Kraft Label Border */
+.dw-stitched {
+  border: 2px dashed rgba(90, 58, 28, 0.45);
+}
+
+.dw-leaf-sway {
+  display: inline-flex;
+  transform-origin: bottom center;
+  animation: dwLeafSway 3.6s steps(4, end) infinite;
+}
+
+@keyframes dwLeafSway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(8deg); }
+}
+
+.dw-hop-step {
+  animation: dwBeatHop 320ms steps(3, end);
+}
+
+@keyframes dwBeatHop {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-8px) scale(1.06, 0.94); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.dw-plain-letters,
+.dw-plain-letters h1,
+.dw-plain-letters h2,
+.dw-plain-letters h3,
+.dw-plain-letters p,
+.dw-plain-letters button {
+  font-family: var(--text) !important;
+  letter-spacing: 0.025em;
+  line-height: 1.65;
+}
+
+/* CALM SWITCH: absolute stillness */
+html.calm {
+  --light-x: 0px;
+  --light-y: 0px;
+}
+
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-leaf-sway {
+    animation: none;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* iPhone & iPad touch, Apple Pencil, and standalone PWA safe-area polish */
+@media (display-mode: standalone) {
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+button,
+a,
+[role="button"],
+.dw-btn {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+canvas,
+svg {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+canvas {
+  touch-action: none;
+}
