@@ -972,8 +972,14 @@ export function CraftBoxScreen({
                     : undefined,
                 transformOrigin: '50% 82%',
               }}
-              dangerouslySetInnerHTML={{ __html: svgMarkup }}
-            />
+            >
+              <img
+                src={craftRecipeToDataUri(recipe, physics)}
+                alt={recipe.name}
+                draggable={false}
+                className="h-full w-full object-contain pointer-events-none select-none"
+              />
+            </div>
 
             {/* Interactive Cut-Paper Highlight Box for Pluck & Move Mode */}
             {highlightedRegion && (

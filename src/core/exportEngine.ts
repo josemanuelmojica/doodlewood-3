@@ -205,6 +205,8 @@ export function buildPlayableHtmlShow(
     STATIONERY_TEMPLATES.find(t => t.id === (book?.templateId ?? 'field_journal')) ??
     STATIONERY_TEMPLATES[0];
 
+  const safeFps = Math.max(2, Math.min(24, Number(fps) || preset.defaultFps));
+
   const pagesHtml = book?.pages?.length
     ? book.pages
         .map(
@@ -217,7 +219,7 @@ export function buildPlayableHtmlShow(
         )
         .join('')
     : `<article class="page">
-        <div class="meta">${escapeXml(preset.label)} · ${fps} fps</div>
+        <div class="meta">${escapeXml(preset.label)} · ${safeFps} fps</div>
         <h2>${escapeXml(recipe.name)}</h2>
         <p>Hand-crafted in Doodlewood Craft Box Studio using ${escapeXml(recipe.material.replace('_', ' '))}.</p>
       </article>`;

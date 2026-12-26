@@ -1787,14 +1787,96 @@ export function getPartHitRegions(recipe: CraftRecipe): PartHitRegion[] {
   return list;
 }
 
+export function sanitizeHexColor(value: unknown, fallback: string): string {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(trimmed) || /^#[0-9a-fA-F]{3}$/.test(trimmed)) {
+    return trimmed;
+  }
+  return fallback;
+}
+
+export function sanitizeOverlayDataUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (
+    /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml)(;charset=[^;,]+)?(;base64)?,[A-Za-z0-9+/=%._~-]+$/i.test(
+      trimmed
+    ) &&
+    !/["'<>]/.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return undefined;
+}
+
+export function sanitizeCraftRecipe(input: unknown): CraftRecipe {
+  const base = recipeFromSeed(42);
+  if (!input || typeof input !== 'object') return base;
+  const r = input as Partial<CraftRecipe>;
+
+  const validBodies = new Set(CRAFT_BODIES.map(b => b.id));
+  const validMaterials = new Set(CRAFT_MATERIALS.map(m => m.id));
+  const validEyes = new Set(CRAFT_EYES.map(e => e.id));
+  const validMouths = new Set(CRAFT_MOUTHS.map(m => m.id));
+  const validHeadgear = new Set(CRAFT_HEADGEAR.map(h => h.id));
+  const validAccessories = new Set(CRAFT_ACCESSORIES.map(a => a.id));
+
+  const body = typeof r.body === 'string' && validBodies.has(r.body as CraftBodyId)
+    ? (r.body as CraftBodyId)
+    : base.body;
+
+  return {
+    ...base,
+    seed: typeof r.seed === 'number' && Number.isFinite(r.seed) ? Math.abs(Math.floor(r.seed)) : base.seed,
+    name: typeof r.name === 'string' && r.name.trim() ? r.name.trim().slice(0, 40) : base.name,
+    body,
+    material:
+      typeof r.material === 'string' && validMaterials.has(r.material as CraftMaterialId)
+        ? (r.material as CraftMaterialId)
+        : base.material,
+    primaryColor: sanitizeHexColor(r.primaryColor, base.primaryColor),
+    accentColor: sanitizeHexColor(r.accentColor, base.accentColor),
+    eyes:
+      typeof r.eyes === 'string' && validEyes.has(r.eyes as CraftEyeId)
+        ? (r.eyes as CraftEyeId)
+        : base.eyes,
+    mouth:
+      typeof r.mouth === 'string' && validMouths.has(r.mouth as CraftMouthId)
+        ? (r.mouth as CraftMouthId)
+        : base.mouth,
+    headgear:
+      typeof r.headgear === 'string' && validHeadgear.has(r.headgear as CraftHeadgearId)
+        ? (r.headgear as CraftHeadgearId)
+        : base.headgear,
+    accessory:
+      typeof r.accessory === 'string' && validAccessories.has(r.accessory as CraftAccessoryId)
+        ? (r.accessory as CraftAccessoryId)
+        : base.accessory,
+    stitched: typeof r.stitched === 'boolean' ? r.stitched : base.stitched,
+    brassBrads: typeof r.brassBrads === 'boolean' ? r.brassBrads : base.brassBrads,
+    customOverlayUrl: sanitizeOverlayDataUrl(r.customOverlayUrl),
+    hiddenParts: Array.isArray(r.hiddenParts) ? r.hiddenParts : undefined,
+    partOffsets: r.partOffsets && typeof r.partOffsets === 'object' ? r.partOffsets : undefined,
+    headgearColor: r.headgearColor ? sanitizeHexColor(r.headgearColor, base.primaryColor) : undefined,
+    accessoryColor: r.accessoryColor ? sanitizeHexColor(r.accessoryColor, base.accentColor) : undefined,
+    cheekColor: r.cheekColor ? sanitizeHexColor(r.cheekColor, '#f4aba0') : undefined,
+    customMoves:
+      Array.isArray(r.customMoves) && r.customMoves.length > 0
+        ? r.customMoves
+        : getDefaultMovesForBody(body),
+  };
+}
+
 /**
  * Renders any CraftRecipe + optional live MaterialPhysicsState into a rich, textured cut-paper SVG string.
  * Supports per-body anatomical rigs, color-harmonized crowns & capes, plucked/hidden parts, and custom part offsets.
  */
 export function renderCraftSvg(
-  recipe: CraftRecipe,
+  rawRecipe: CraftRecipe,
   physics?: MaterialPhysicsState
 ): string {
+  const recipe = sanitizeCraftRecipe(rawRecipe);
   const uid = `cr${recipe.seed}`;
   const fill = getMaterialFill(uid, recipe.material);
   const state = physics ?? createEmptyPhysicsState();

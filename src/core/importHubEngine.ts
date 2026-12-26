@@ -6,7 +6,7 @@ import type {
   FullStudioBackup,
   StationeryBookData,
 } from '../types';
-import { craftRecipeToDataUri, getDefaultMovesForBody } from './craftEngine';
+import { craftRecipeToDataUri, getDefaultMovesForBody, sanitizeCraftRecipe } from './craftEngine';
 import { parseFullStudioBackup, validateAndParseCraftPack } from './craftPackEngine';
 
 export type ImportDetectedKind =
@@ -103,33 +103,7 @@ export function parseAnyStudioJson(rawJson: string):
     // Single character/book project exported from ExportBench (-project.json)
     const recipe = parsed.recipe as Partial<CraftRecipe> | undefined;
     if (recipe && typeof recipe === 'object' && typeof recipe.body === 'string' && typeof recipe.material === 'string') {
-      const cleanRecipe: CraftRecipe = {
-        seed: typeof recipe.seed === 'number' ? recipe.seed : 42,
-        name:
-          typeof recipe.name === 'string' && recipe.name.trim()
-            ? recipe.name.trim().slice(0, 28)
-            : 'Imported Character',
-        body: recipe.body as CraftRecipe['body'],
-        material: recipe.material as CraftRecipe['material'],
-        primaryColor: typeof recipe.primaryColor === 'string' ? recipe.primaryColor : '#469e62',
-        accentColor: typeof recipe.accentColor === 'string' ? recipe.accentColor : '#d6f0c2',
-        eyes: (recipe.eyes as CraftRecipe['eyes']) || 'googly',
-        mouth: (recipe.mouth as CraftRecipe['mouth']) || 'smile',
-        headgear: (recipe.headgear as CraftRecipe['headgear']) || 'none',
-        accessory: (recipe.accessory as CraftRecipe['accessory']) || 'none',
-        stitched: Boolean(recipe.stitched ?? true),
-        brassBrads: Boolean(recipe.brassBrads ?? true),
-        customOverlayUrl: typeof recipe.customOverlayUrl === 'string' ? recipe.customOverlayUrl : undefined,
-        hiddenParts: Array.isArray(recipe.hiddenParts) ? recipe.hiddenParts : undefined,
-        partOffsets: recipe.partOffsets,
-        headgearColor: typeof recipe.headgearColor === 'string' ? recipe.headgearColor : undefined,
-        accessoryColor: typeof recipe.accessoryColor === 'string' ? recipe.accessoryColor : undefined,
-        cheekColor: typeof recipe.cheekColor === 'string' ? recipe.cheekColor : undefined,
-        customMoves:
-          Array.isArray(recipe.customMoves) && recipe.customMoves.length > 0
-            ? recipe.customMoves
-            : getDefaultMovesForBody(recipe.body as CraftRecipe['body']),
-      };
+      const cleanRecipe = sanitizeCraftRecipe(recipe);
 
       const title =
         typeof parsed.title === 'string' && parsed.title.trim()
@@ -185,13 +159,18 @@ export function buildSafeSvgAssetFromText(
   ownerProfileId?: string
 ): { ok: true; asset: CustomAsset } | { ok: false; error: string } {
   const trimmed = svgText.trim();
+  if (trimmed.length > 512 * 1024) {
+    return { ok: false, error: 'SVG file is larger than 512 KB.' };
+  }
   if (!/<svg[\s>]/i.test(trimmed)) {
     return { ok: false, error: 'File does not contain a valid <svg> graphic.' };
   }
   const sanitized = trimmed
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '');
+    .replace(/<(script|foreignObject|iframe|object|embed|handler)\b[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(script|foreignObject|iframe|object|embed|animate|set|use|handler)\b[^>]*\/?>/gi, '')
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(?:href|xlink:href)\s*=\s*(?:"[^"]*(?:javascript:|vbscript:|data:text\/html|&#)[^"]*"|'[^']*(?:javascript:|vbscript:|data:text\/html|&#)[^']*')/gi, '')
+    .replace(/(?:javascript|vbscript):/gi, '');
 
   const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sanitized)}`;
   const cleanName = fileName.replace(/\.[^.]+$/, '').slice(0, 26) || 'Uploaded SVG';

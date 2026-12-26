@@ -1,3 +1,4 @@
+import { sanitizeCraftRecipe } from './craftEngine';
 import type {
   CraftPackArchive,
   Creation,
@@ -73,9 +74,20 @@ export function validateAndParseCraftPack(
     if (typeof parsed.title !== 'string' || !parsed.title.trim()) {
       return { ok: false, error: 'Craft Pack is missing a valid title.' };
     }
-    const creations = Array.isArray(parsed.creations) ? parsed.creations : [];
+    const creations = (Array.isArray(parsed.creations) ? parsed.creations : []).map(c =>
+      c && typeof c === 'object' && c.craftRecipe
+        ? { ...c, craftRecipe: sanitizeCraftRecipe(c.craftRecipe) }
+        : c
+    );
     const scenes = Array.isArray(parsed.scenes) ? parsed.scenes : [];
-    const customAssets = Array.isArray(parsed.customAssets) ? parsed.customAssets : [];
+    const customAssets = (Array.isArray(parsed.customAssets) ? parsed.customAssets : []).filter(
+      a =>
+        a &&
+        typeof a.dataUrl === 'string' &&
+        a.dataUrl.startsWith('data:image/') &&
+        !/<(script|foreignObject)/i.test(a.dataUrl) &&
+        !/javascript:/i.test(a.dataUrl)
+    );
 
     if (creations.length === 0 && scenes.length === 0 && customAssets.length === 0) {
       return { ok: false, error: 'Craft Pack contains no characters, scenes, or assets.' };
@@ -162,6 +174,21 @@ export function parseFullStudioBackup(
       ok: true,
       backup: {
         ...(parsed as FullStudioBackup),
+        creations: parsed.creations.map(c =>
+          c && typeof c === 'object' && c.craftRecipe
+            ? { ...c, craftRecipe: sanitizeCraftRecipe(c.craftRecipe) }
+            : c
+        ),
+        customAssets: Array.isArray(parsed.customAssets)
+          ? parsed.customAssets.filter(
+              a =>
+                a &&
+                typeof a.dataUrl === 'string' &&
+                a.dataUrl.startsWith('data:image/') &&
+                !/<(script|foreignObject)/i.test(a.dataUrl) &&
+                !/javascript:/i.test(a.dataUrl)
+            )
+          : [],
         mediaBlobs: sanitizedBlobs && sanitizedBlobs.length > 0 ? sanitizedBlobs : undefined,
       },
     };

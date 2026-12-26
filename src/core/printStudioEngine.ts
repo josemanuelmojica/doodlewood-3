@@ -7,7 +7,7 @@ import type {
   Score,
   StationeryBookData,
 } from '../types';
-import { renderCraftSvg } from './craftEngine';
+import { renderCraftSvg, sanitizeHexColor } from './craftEngine';
 import {
   getMusicLessonById,
   pitchToNoteMeta,
@@ -125,8 +125,8 @@ function buildPianoKeyReferenceSvg(inkSaver: boolean): string {
 
 function buildWardrobeCutoutsHtml(recipe: CraftRecipe, showCutLines: boolean, inkSaver: boolean): string {
   const border = showCutLines ? '2px dashed #2b2a33' : '1px solid #d5ccb8';
-  const accent = inkSaver ? '#ffffff' : recipe.accentColor;
-  const primary = inkSaver ? '#ffffff' : recipe.primaryColor;
+  const accent = inkSaver ? '#ffffff' : sanitizeHexColor(recipe.accentColor, '#d6f0c2');
+  const primary = inkSaver ? '#ffffff' : sanitizeHexColor(recipe.primaryColor, '#469e62');
   const gold = inkSaver ? '#ffffff' : '#f4b63f';
   const berry = inkSaver ? '#ffffff' : '#e2574c';
   const sky = inkSaver ? '#ffffff' : '#3d8fd6';

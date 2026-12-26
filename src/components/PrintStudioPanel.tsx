@@ -292,6 +292,7 @@ export function PrintStudioPanel({
               title="Live Print Studio Preview"
               data-testid="print-studio-preview-frame"
               srcDoc={previewDocHtml}
+              sandbox=""
               className="w-full border-0 bg-white block"
               style={{
                 height: config.orientation === 'landscape' ? '440px' : '600px',

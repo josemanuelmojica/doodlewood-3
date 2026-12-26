@@ -1259,3 +1259,50 @@ test('localMacVault roundtrips studio snapshots and project runtime has zero Goo
 
 
 
+
+test('security: sanitizes malicious CraftRecipe colors, overlay URLs, and SVG uploads', () => {
+  const base = recipeFromSeed(7);
+  const poisoned = {
+    ...base,
+    primaryColor: '" onload="alert(1)',
+    cheekColor: '#fff" onclick="alert(2)',
+    headgearColor: 'javascript:alert(3)',
+    customOverlayUrl: '"/><img src=x onerror=alert(1)><a x="',
+  };
+  const svg = renderCraftSvg(poisoned);
+  assert.ok(!svg.includes('onerror='));
+  assert.ok(!svg.includes('onload='));
+  assert.ok(!svg.includes('onclick='));
+  assert.ok(!svg.includes('<img'));
+
+  const svgUpload = buildSafeSvgAssetFromText(
+    '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject><body onload="alert(1)"></body></foreignObject><animate attributeName="href" values="javascript:alert(1)"/><use href="data:image/svg+xml;base64,PHNjcmlwdD4="/><circle cx="10" cy="10" r="5" onclick="alert(2)"/></svg>',
+    'evil.svg',
+    'asset-evil'
+  );
+  assert.equal(svgUpload.ok, true);
+  if (svgUpload.ok) {
+    const decoded = decodeURIComponent(svgUpload.asset.dataUrl);
+    assert.ok(!/foreignObject/i.test(decoded));
+    assert.ok(!/<animate/i.test(decoded));
+    assert.ok(!/<use/i.test(decoded));
+    assert.ok(!/onclick=/i.test(decoded));
+    assert.ok(!/javascript:/i.test(decoded));
+  }
+
+  const imported = parseAnyStudioJson(
+    JSON.stringify({
+      title: 'Evil',
+      recipe: {
+        ...base,
+        customOverlayUrl: '"/><script>alert(1)</script>',
+        primaryColor: 'red" onmouseover="alert(1)',
+      },
+    })
+  );
+  assert.equal(imported.kind, 'project_json');
+  if (imported.kind === 'project_json') {
+    assert.equal(imported.project.recipe.customOverlayUrl, undefined);
+    assert.equal(imported.project.recipe.primaryColor, recipeFromSeed(42).primaryColor);
+  }
+});

@@ -4,7 +4,7 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { recipeFromSeed } from './src/core/craftEngine.ts';
+import { recipeFromSeed, sanitizeCraftRecipe } from './src/core/craftEngine.ts';
 import {
   ANIMATION_PRESETS,
   buildAnimatedSvg,
@@ -29,6 +29,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
+const BIND_HOST = process.env.BIND_HOST?.trim() || '127.0.0.1';
 const isProd = process.env.NODE_ENV === 'production';
 
 const LOCAL_VAULT_DIR = process.env.DOODLEWOOD_DATA_DIR?.trim()
@@ -46,8 +47,8 @@ function readLocalVaultStatus() {
   if (!fs.existsSync(LOCAL_VAULT_FILE)) {
     return {
       available: true,
-      vaultDir: LOCAL_VAULT_DIR,
-      vaultFile: LOCAL_VAULT_FILE,
+      vaultDir: '.doodlewood-data',
+      vaultFile: '.doodlewood-data/vault.json',
       exists: false,
       updatedAt: null as string | null,
       sizeBytes: 0,
@@ -60,8 +61,8 @@ function readLocalVaultStatus() {
     const parsed = parseLocalVaultSnapshot(raw);
     return {
       available: true,
-      vaultDir: LOCAL_VAULT_DIR,
-      vaultFile: LOCAL_VAULT_FILE,
+      vaultDir: '.doodlewood-data',
+      vaultFile: '.doodlewood-data/vault.json',
       exists: true,
       updatedAt: parsed.ok ? parsed.snapshot.savedAt : stat.mtime.toISOString(),
       sizeBytes: stat.size,
@@ -72,8 +73,8 @@ function readLocalVaultStatus() {
   } catch {
     return {
       available: true,
-      vaultDir: LOCAL_VAULT_DIR,
-      vaultFile: LOCAL_VAULT_FILE,
+      vaultDir: '.doodlewood-data',
+      vaultFile: '.doodlewood-data/vault.json',
       exists: false,
       updatedAt: null as string | null,
       sizeBytes: 0,
@@ -83,10 +84,36 @@ function readLocalVaultStatus() {
 }
 
 function sanitizeRecipe(input: unknown): CraftRecipe {
-  if (input && typeof input === 'object' && 'body' in input && 'material' in input) {
-    return input as CraftRecipe;
+  return sanitizeCraftRecipe(input);
+}
+
+function assertTrustedLocalOrigin(
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction
+): void {
+  const origin = req.headers.origin;
+  if (!origin) {
+    next();
+    return;
   }
-  return recipeFromSeed(42);
+  try {
+    const parsed = new URL(origin);
+    const host = parsed.hostname.toLowerCase();
+    const isTrusted =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '::1' ||
+      host === '[::1]' ||
+      host.endsWith('.ts.net');
+    if (!isTrusted) {
+      res.status(403).json({ error: 'Cross-origin access to Local Mac Vault is forbidden.' });
+      return;
+    }
+    next();
+  } catch {
+    res.status(403).json({ error: 'Invalid Origin header.' });
+  }
 }
 
 function sanitizePreset(input: unknown): AnimationPresetId {
@@ -117,6 +144,8 @@ async function startServer() {
   });
 
   // 0. Local Mac Disk Vault (atomic local filesystem snapshot sync for Mac + iPhone + iPad)
+  app.use('/api/local-vault', assertTrustedLocalOrigin);
+
   app.get('/api/local-vault/status', (_req, res) => {
     res.json(readLocalVaultStatus());
   });
@@ -152,7 +181,7 @@ async function startServer() {
         ok: true,
         savedAt: parsed.snapshot.savedAt,
         sizeBytes,
-        vaultFile: LOCAL_VAULT_FILE,
+        vaultFile: '.doodlewood-data/vault.json',
         counts: summarizeVaultCounts(parsed.snapshot),
       });
     } catch (err) {
@@ -185,6 +214,7 @@ async function startServer() {
       const svg = buildAnimatedSvg(recipe, preset, fps);
       const safeName = recipe.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'doodlewood';
       res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+      res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:");
       res.setHeader('Content-Disposition', `attachment; filename="${safeName}-${preset}.svg"`);
       res.send(svg);
     } catch (err) {
@@ -203,6 +233,7 @@ async function startServer() {
       const html = buildPlayableHtmlShow(title, recipe, preset, fps, book);
       const safeName = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'doodlewood-show';
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:");
       res.setHeader('Content-Disposition', `attachment; filename="${safeName}-playable.html"`);
       res.send(html);
     } catch (err) {
@@ -232,6 +263,7 @@ async function startServer() {
       const html = buildPrintableCraftSheetHtml(title, recipe, book);
       const safeName = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'doodlewood-sheet';
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:");
       res.setHeader('Content-Disposition', `attachment; filename="${safeName}-printable.html"`);
       res.send(html);
     } catch (err) {
@@ -352,8 +384,8 @@ async function startServer() {
     });
   }
 
-  httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`Doodlewood local offline studio listening on http://localhost:${PORT}`);
+  httpServer.listen(PORT, BIND_HOST, () => {
+    console.log(`Doodlewood local offline studio listening on http://${BIND_HOST}:${PORT}`);
   });
 }
 
